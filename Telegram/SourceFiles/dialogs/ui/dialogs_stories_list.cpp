@@ -1,3 +1,4 @@
+#include "sathgram/sathgram_mod.h"
 /*
 This file is part of Telegram Desktop,
 the official desktop application for the Telegram messaging service.
@@ -1589,6 +1590,7 @@ rpl::producer<> List::collapsedGeometryChanged() const {
 }
 
 void List::updateGeometry() {
+	if (Sathgram::Mod::Instance().hideStories()) { resize(width(), 0); hide(); return; }
 	_changingFromTop = false;
 	switch (_state) {
 	case State::Small: setGeometry(countSmallGeometry()); break;

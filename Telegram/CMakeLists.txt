@@ -638,6 +638,8 @@ PRIVATE
     core/core_screenshot_protection.cpp
     core/core_screenshot_protection.h
     core/core_settings.cpp
+    sathgram/sathgram_mod.cpp
+    sathgram/sathgram_mod.h
     core/core_settings.h
     core/core_settings_proxy.cpp
     core/core_settings_proxy.h

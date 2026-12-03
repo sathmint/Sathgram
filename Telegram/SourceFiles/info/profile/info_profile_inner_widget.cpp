@@ -1,3 +1,4 @@
+#include "sathgram/sathgram_mod.h"
 /*
 This file is part of Telegram Desktop,
 the official desktop application for the Telegram messaging service.
@@ -181,7 +182,8 @@ object_ptr<Ui::RpWidget> InnerWidget::setupContent(
 	}
 
 	if (!_savedMessages) {
-		AddDetailsBlocks(
+		Sathgram::Mod::Instance().buildProfileWidgets(content, _peer);
+	AddDetailsBlocks(
 			blocks,
 			_controller,
 			_peer,

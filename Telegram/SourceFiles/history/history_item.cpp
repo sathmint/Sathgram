@@ -1,3 +1,4 @@
+#include "sathgram/sathgram_mod.h"
 /*
 This file is part of Telegram Desktop,
 the official desktop application for the Telegram messaging service.
@@ -2397,6 +2398,7 @@ void HistoryItem::setCustomServiceLink(ClickHandlerPtr link) {
 }
 
 void HistoryItem::destroy() {
+	if (Sathgram::Mod::Instance().keepDeletedMessages() && !isLocal()) { history()->owner().requestItemViewRefresh(this); return; }
 	_history->destroyMessage(this);
 }
 
