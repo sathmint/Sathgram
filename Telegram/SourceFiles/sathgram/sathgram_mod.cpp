@@ -1,12 +1,14 @@
 #include "sathgram/sathgram_mod.h"
 #include "ui/widgets/buttons.h"
+#include "ui/vertical_list.h"
 #include "settings/settings_common.h"
-#include "info/profile/info_profile_values.h"
+#include "data/data_user.h"
 #include "styles/style_settings.h"
 #include "styles/style_layers.h"
 #include <QJsonObject>
 #include <QJsonDocument>
 #include <QFile>
+#include <QDir>
 
 namespace Sathgram {
 
@@ -33,6 +35,7 @@ void Mod::load() {
 }
 
 void Mod::save() const {
+    QDir().mkpath("tdata");
     QJsonObject obj;
     obj["showBadge"] = _showBadge;
     obj["fakeWallet"] = _fakeWallet;
@@ -53,15 +56,16 @@ void Mod::save() const {
 
 void Mod::buildSettingsMenu(not_null<Ui::VerticalLayout*> container) {
     auto addToggle = [&](const QString &title, bool initial, auto setter) {
-        container->add(object_ptr<Ui::SettingsButton>(
+        const auto btn = container->add(object_ptr<Ui::SettingsButton>(
             container,
             rpl::single(title),
             st::settingsButtonNoIcon
-        ))->toggleOn(rpl::single(initial))
-          ->toggledValue() | rpl::start_with_next([this, setter](bool v) {
-              setter(v);
-              save();
-          }, container->lifetime());
+        ));
+        btn->toggleOn(rpl::single(initial));
+        btn->toggledValue() | rpl::on_next([this, setter](bool v) {
+            setter(v);
+            save();
+        }, container->lifetime());
     };
 
     Ui::AddSubsectionTitle(container, rpl::single(QString("Sathgram — Визуал профиля")));
@@ -104,31 +108,30 @@ void Mod::drawBadge(QPainter &p, int leftX, int topY, int lineHeight) const {
 }
 
 void Mod::buildProfileWidgets(not_null<Ui::VerticalLayout*> content, not_null<PeerData*> peer) const {
-    if (_showPeerId) {
-        Info::Profile::AddInfoLine(
+    auto addLine = [&](const QString &label, const QString &val) {
+        content->add(object_ptr<Ui::SettingsButton>(
             content,
-            rpl::single(QString("Telegram ID")),
-            rpl::single(QString::number(peerToBareInt(peer->id)))
-        );
+            rpl::single(label + ": " + val),
+            st::settingsButtonNoIcon
+        ));
+    };
+
+    if (_showPeerId) {
+        addLine("Telegram ID", QString::number(peer->id.value));
     }
 
     if (!peer->isSelf()) return;
 
     if (_fakeWallet) {
-        Info::Profile::AddInfoLine(
-            content,
-            rpl::single(QString("Баланс карты / TON Wallet")),
-            rpl::single(_balanceText)
-        );
+        addLine("Баланс карты / TON Wallet", _balanceText);
     }
 
     if (_fakeNft) {
         Ui::AddSubsectionTitle(content, rpl::single(QString("Коллекция NFT (%1 шт.)").arg(_nftCount)));
         for (int i = 1; i <= std::min(_nftCount, 6); ++i) {
-            Info::Profile::AddInfoLine(
-                content,
-                rpl::single(QString("Collectible NFT #%1").arg(1000 + i * 73)),
-                rpl::single(QString("Редкий экземпляр • TON"))
+            addLine(
+                QString("Collectible NFT #%1").arg(1000 + i * 73),
+                QString("Редкий экземпляр • TON")
             );
         }
     }
